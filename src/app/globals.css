@@ -1,26 +1,378 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Industrial Bench — Light Mode (Braun / Teenage Engineering / Fluke) */
+  --bg-app: #f4f3ee;
+  --bg-grid-line: rgba(22, 22, 20, 0.045);
+  --bg-topbar: rgba(255, 255, 255, 0.94);
+  --bg-surface: #ffffff;
+  --bg-card-header: #faf9f6;
+  --bg-subtle: #faf9f6;
+  --bg-muted: #eceae3;
+  --bg-hover: #f0eee8;
+
+  --border: #d6d3cd;
+  --border-strong: #b8b4ac;
+  --border-subtle: #e7e4de;
+
+  --text-primary: #161614;
+  --text-secondary: #57554e;
+  --text-muted: #78756c;
+
+  /* Hardware Orange Primary CTA */
+  --accent: #d9480f;
+  --accent-hover: #b83b0b;
+  --accent-fg: #ffffff;
+  --accent-soft: #fff4ed;
+  --accent-border: #fdba8c;
+  --accent-text: #c2410c;
+  --accent-ring: rgba(217, 72, 15, 0.22);
+
+  /* Active Nav Tab (High-Contrast Hardware Switch) */
+  --nav-active-bg: #161614;
+  --nav-active-text: #f4f3ee;
+  --nav-active-border: #161614;
+  --nav-active-icon: #f4f3ee;
+  --nav-active-badge-bg: rgba(244, 243, 238, 0.16);
+  --nav-active-badge-text: #f4f3ee;
+
+  /* Muted High-Contrast Industrial Semantic Inks */
+  --repair-bg: #ecfdf5;
+  --repair-border: #bbf7d0;
+  --repair-text: #166534;
+  --repair-dot: #15803d;
+
+  --salvage-bg: #fff7ed;
+  --salvage-border: #fed7aa;
+  --salvage-text: #9a3412;
+  --salvage-dot: #d97706;
+
+  --recycle-bg: #eff6ff;
+  --recycle-border: #bfdbfe;
+  --recycle-text: #1e40af;
+  --recycle-dot: #2563eb;
+
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-text: #991b1b;
+  --danger-dot: #dc2626;
+
+  /* Charts, Tooltips & BarList */
+  --chart-grid: #e7e4de;
+  --chart-axis: #57554e;
+  --chart-axis-line: #d6d3cd;
+  --chart-cursor: rgba(22, 22, 20, 0.04);
+  --chart-repair: #15803d;
+  --chart-salvage: #d97706;
+  --chart-recycle: #2563eb;
+  --chart-value: #d9480f;
+
+  --tooltip-bg: #ffffff;
+  --tooltip-border: #d6d3cd;
+  --tooltip-text: #161614;
+
+  --bar-row-bg: #faf9f6;
+  --bar-copper: #d9480f;
+  --bar-copper-fill: rgba(217, 72, 15, 0.14);
+  --bar-gold: #b45309;
+  --bar-gold-fill: rgba(180, 83, 9, 0.14);
+  --bar-lithium: #1e40af;
+  --bar-lithium-fill: rgba(30, 64, 175, 0.13);
+  --bar-cobalt: #57554e;
+  --bar-cobalt-fill: rgba(87, 85, 78, 0.14);
+
+  --card-shadow: 0 1px 2px rgba(22, 22, 20, 0.05);
+  --btn-shadow: 0 1px 2px rgba(22, 22, 20, 0.06);
+  --skeleton-base: #e7e4de;
+  --skeleton-highlight: #f4f3ee;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Industrial Bench — Dark Mode (Warm Matte Charcoal, Zero Navy/Blue) */
+  --bg-app: #141413;
+  --bg-grid-line: rgba(244, 243, 238, 0.04);
+  --bg-topbar: rgba(20, 20, 19, 0.94);
+  --bg-surface: #1c1c1a;
+  --bg-card-header: #232320;
+  --bg-subtle: #181816;
+  --bg-muted: #262623;
+  --bg-hover: #2a2a27;
+
+  --border: #2e2e2b;
+  --border-strong: #44433e;
+  --border-subtle: #262623;
+
+  --text-primary: #f4f3ee;
+  --text-secondary: #a1a09a;
+  --text-muted: #73726c;
+
+  /* Hardware Orange Primary CTA */
+  --accent: #d9480f;
+  --accent-hover: #e8590c;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(217, 72, 15, 0.16);
+  --accent-border: rgba(232, 89, 12, 0.42);
+  --accent-text: #fdba8c;
+  --accent-ring: rgba(217, 72, 15, 0.3);
+
+  /* Active Nav Tab */
+  --nav-active-bg: #2e2e2b;
+  --nav-active-text: #f4f3ee;
+  --nav-active-border: #44433e;
+  --nav-active-icon: #f4f3ee;
+  --nav-active-badge-bg: #1c1c1a;
+  --nav-active-badge-text: #f4f3ee;
+
+  /* Dark Matte Semantic Inks (Zero Neon Glow) */
+  --repair-bg: rgba(21, 128, 61, 0.18);
+  --repair-border: rgba(34, 197, 94, 0.32);
+  --repair-text: #86efac;
+  --repair-dot: #22c55e;
+
+  --salvage-bg: rgba(180, 83, 9, 0.18);
+  --salvage-border: rgba(245, 158, 11, 0.32);
+  --salvage-text: #fcd34d;
+  --salvage-dot: #f59e0b;
+
+  --recycle-bg: rgba(37, 99, 235, 0.18);
+  --recycle-border: rgba(96, 165, 250, 0.32);
+  --recycle-text: #93c5fd;
+  --recycle-dot: #3b82f6;
+
+  --danger-bg: rgba(185, 28, 28, 0.18);
+  --danger-border: rgba(248, 113, 113, 0.32);
+  --danger-text: #fca5a5;
+  --danger-dot: #ef4444;
+
+  /* Charts, Tooltips & BarList */
+  --chart-grid: rgba(244, 243, 238, 0.06);
+  --chart-axis: #a1a09a;
+  --chart-axis-line: #2e2e2b;
+  --chart-cursor: rgba(244, 243, 238, 0.04);
+  --chart-repair: #22c55e;
+  --chart-salvage: #f59e0b;
+  --chart-recycle: #3b82f6;
+  --chart-value: #e8590c;
+
+  --tooltip-bg: #1c1c1a;
+  --tooltip-border: #44433e;
+  --tooltip-text: #f4f3ee;
+
+  --bar-row-bg: #181816;
+  --bar-copper: #e8590c;
+  --bar-copper-fill: rgba(232, 89, 12, 0.2);
+  --bar-gold: #d97706;
+  --bar-gold-fill: rgba(217, 119, 6, 0.2);
+  --bar-lithium: #3b82f6;
+  --bar-lithium-fill: rgba(59, 130, 246, 0.2);
+  --bar-cobalt: #a1a09a;
+  --bar-cobalt-fill: rgba(161, 160, 154, 0.18);
+
+  --card-shadow: none;
+  --btn-shadow: none;
+  --skeleton-base: #232320;
+  --skeleton-highlight: #2e2e2b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg-app);
+  --color-foreground: var(--text-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: var(--bg-app);
+  background-image:
+    linear-gradient(to right, var(--bg-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.012em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Industrial Bench Instrumentation Card (sharp 6px radius, no indigo top bar) */
+.ft-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+/* Structured Muted Card Header Band */
+.ft-card-header {
+  background-color: var(--bg-card-header);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 12px 20px;
+}
+
+/* Tactile Hardware Buttons */
+.ft-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: var(--btn-shadow);
+  transition: background-color 140ms ease, transform 100ms ease;
+}
+
+.ft-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.ft-btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.ft-btn-secondary {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  box-shadow: var(--btn-shadow);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 100ms ease;
+}
+
+.ft-btn-secondary:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background-color: var(--bg-hover);
+}
+
+.ft-btn-secondary:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+/* Indeterminate top progress bar */
+@keyframes progressFlow {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: 0% 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.ft-progress-bar {
+  background: linear-gradient(90deg, var(--accent), var(--text-primary), var(--accent));
+  background-size: 200% 100%;
+  animation: progressFlow 1.1s linear infinite;
+}
+
+/* Interstitial Tab Transition Fill */
+@keyframes tabBarFill {
+  0% {
+    width: 12%;
+  }
+  60% {
+    width: 78%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.ft-tab-fill {
+  background-color: var(--accent);
+  animation: tabBarFill 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Mechanical Technical Skeleton Loader */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.ft-skeleton {
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton-base) 0%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Recharts tooltip theme binding */
+.recharts-default-tooltip {
+  background-color: var(--tooltip-bg) !important;
+  border: 1px solid var(--tooltip-border) !important;
+  border-radius: 6px !important;
+  color: var(--tooltip-text) !important;
+  font-family: var(--font-geist-mono), monospace !important;
+  font-variant-numeric: tabular-nums !important;
+  box-shadow: 0 4px 12px rgba(22, 22, 20, 0.1) !important;
+}
+
+.recharts-tooltip-label,
+.recharts-tooltip-item,
+.recharts-tooltip-item-name,
+.recharts-tooltip-item-value {
+  color: var(--tooltip-text) !important;
+  font-weight: 500 !important;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-app);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* ==========================================================================
+   Printable E-Waste Triage Passport (@media print)
+   ========================================================================== */
+@page {
+  size: auto;
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+    color-scheme: light !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-passport {
+    display: block !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
 }
