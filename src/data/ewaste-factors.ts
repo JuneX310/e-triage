@@ -6,6 +6,7 @@ export type DeviceCategory =
     | "desktop_component"
     | "peripheral"
     | "monitor_display"
+    | "large_appliance"
     | "other_electronics";
 
 export type TriageVerdict = "REPAIR" | "SALVAGE" | "RECYCLE";
@@ -72,6 +73,13 @@ export const EWASTE_PROFILES: Record<DeviceCategory, CategoryProfile> = {
         manufacturingCo2Kg: 320,
         recycleCo2Kg: 52,
         materialsGrams: { copper: 210, goldMg: 180, lithium: 0, cobalt: 0 },
+    },
+    large_appliance: {
+        label: "Large Appliance (Fridge/Washer/AC)",
+        avgWeightKg: 45.0,
+        manufacturingCo2Kg: 420,
+        recycleCo2Kg: 95,
+        materialsGrams: { copper: 1400, goldMg: 50, lithium: 0, cobalt: 0 },
     },
     other_electronics: {
         label: "Consumer Electronics",

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import { TriageAISchema } from "@/lib/triage-schema";
-import { computeImpact } from "@/data/ewaste-factors";
+import { computeImpact, type DeviceCategory } from "@/data/ewaste-factors";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -17,7 +17,7 @@ First, determine whether the uploaded image actually depicts an electronic devic
 {
   "isElectronicDevice": true,
   "deviceName": "string (specific model/type detected)",
-  "category": "laptop | smartphone | router_modem | charger_adapter | desktop_component | peripheral | monitor_display | other_electronics",
+  "category": "laptop | smartphone | router_modem | charger_adapter | desktop_component | peripheral | monitor_display | large_appliance | other_electronics",
   "confidence": 0-100,
   "verdict": "REPAIR | SALVAGE | RECYCLE",
   "verdictRationale": "2 concise sentences explaining why this is the highest-impact action",
@@ -33,6 +33,7 @@ First, determine whether the uploaded image actually depicts an electronic devic
   "recyclingStream": "Exact disposal/recycling category (e.g. WEEE Cat. 6 Small IT)"
 }
 Prioritize REPAIR if the issue looks minor/modular, SALVAGE if dead but contains valuable parts (RAM, SSD, fans, copper), and RECYCLE if hazardous, sealed, or obsolete.
+Use "large_appliance" for refrigerators, freezers, washing machines, ovens, or AC units.
 `;
 
 const MODEL_TIMEOUT_MS = 25_000;
@@ -44,16 +45,61 @@ interface IFixitGuideResult {
     image?: string;
 }
 
-async function fetchIFixitGuides(deviceName: string): Promise<IFixitGuideResult[]> {
-    if (!deviceName.trim()) return [];
+const CATEGORY_IFIXIT_FALLBACK: Record<DeviceCategory, string> = {
+    laptop: "Laptop",
+    smartphone: "Smartphone",
+    router_modem: "Router",
+    charger_adapter: "Power Supply",
+    desktop_component: "PC",
+    peripheral: "Game Controller",
+    monitor_display: "Monitor",
+    large_appliance: "Refrigerator",
+    other_electronics: "Electronics",
+};
+
+function buildIFixitCandidates(deviceName: string, category: DeviceCategory): string[] {
+    const cleaned = deviceName
+        .replace(/\([^)]*\)/g, " ")
+        .replace(/\//g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const words = cleaned ? cleaned.split(" ") : [];
+    const lowerName = deviceName.toLowerCase();
+    const rawCandidates: string[] = [];
+
+    if (cleaned) rawCandidates.push(cleaned);
+    if (words.length > 3) rawCandidates.push(words.slice(0, 3).join(" "));
+    if (words.length > 2) rawCandidates.push(words.slice(0, 2).join(" "));
+
+    if (/dualshock|ps4|ps5|dualsense|xbox|controller|gamepad/.test(lowerName)) {
+        rawCandidates.push("DualShock 4");
+    } else if (/fridge|refrigerator|freezer/.test(lowerName)) {
+        rawCandidates.push("Refrigerator");
+    } else if (/washer|washing machine/.test(lowerName)) {
+        rawCandidates.push("Washing Machine");
+    }
+
+    rawCandidates.push(CATEGORY_IFIXIT_FALLBACK[category] ?? "Electronics");
+
+    const seen = new Set<string>();
+    const deduped: string[] = [];
+    for (const candidate of rawCandidates) {
+        const trimmed = candidate.trim();
+        const key = trimmed.toLowerCase();
+        if (trimmed && !seen.has(key)) {
+            seen.add(key);
+            deduped.push(trimmed);
+        }
+    }
+    return deduped;
+}
+
+async function queryIFixitOnce(query: string): Promise<IFixitGuideResult[]> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), IFIXIT_TIMEOUT_MS);
 
     try {
-        const query = deviceName
-            .replace(/\([^)]*\)/g, " ")
-            .replace(/\s+/g, " ")
-            .trim();
         const url = `https://www.ifixit.com/api/2.0/suggest/${encodeURIComponent(query)}?doctypes=device,guide`;
         const res = await fetch(url, {
             signal: controller.signal,
@@ -98,6 +144,26 @@ async function fetchIFixitGuides(deviceName: string): Promise<IFixitGuideResult[
     } finally {
         clearTimeout(timer);
     }
+}
+
+async function fetchIFixitGuides(
+    deviceName: string,
+    category: DeviceCategory
+): Promise<IFixitGuideResult[]> {
+    const candidates = buildIFixitCandidates(deviceName, category);
+
+    for (const query of candidates) {
+        const guides = await queryIFixitOnce(query);
+        if (guides.length > 0) return guides;
+    }
+
+    const fallbackQuery = candidates[0] || CATEGORY_IFIXIT_FALLBACK[category] || "Electronics";
+    return [
+        {
+            title: `Search iFixit repair guides for "${fallbackQuery}"`,
+            url: `https://www.ifixit.com/Search?query=${encodeURIComponent(fallbackQuery)}`,
+        },
+    ];
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
@@ -240,7 +306,7 @@ export async function POST(req: NextRequest) {
         );
 
         const impact = computeImpact(parsed.category, parsed.verdict, totalPartsValue);
-        const repairGuides = await fetchIFixitGuides(parsed.deviceName);
+        const repairGuides = await fetchIFixitGuides(parsed.deviceName, parsed.category);
 
         return NextResponse.json({
             id: crypto.randomUUID(),

@@ -79,6 +79,7 @@ const ORDS_CATEGORY_MAP: Record<DeviceCategory, string> = {
   desktop_component: "Desktop Computer",
   peripheral: "Computer Peripheral",
   monitor_display: "Flat Screen",
+  large_appliance: "Large Appliance",
   other_electronics: "Miscellaneous",
 };
 

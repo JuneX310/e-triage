@@ -8,6 +8,7 @@ const DeviceCategoryEnum = z.enum([
     "desktop_component",
     "peripheral",
     "monitor_display",
+    "large_appliance",
     "other_electronics",
 ]);
 
