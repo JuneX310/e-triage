@@ -174,14 +174,17 @@ export function ScannerView({
 
   const handleFile = useCallback((file: File) => {
     if (!file.type.startsWith("image/")) {
+      onResultChange(null);
       setError("Please upload a valid image file (JPEG, PNG, or WebP).");
       return;
     }
     if (file.size > 12 * 1024 * 1024) {
+      onResultChange(null);
       setError("Image exceeds 12MB limit. Choose a smaller photo.");
       return;
     }
 
+    onResultChange(null);
     setError(null);
     setNonElectronicWarning(null);
     setActiveDemoKey(null);
@@ -195,7 +198,7 @@ export function ScannerView({
       }
     };
     reader.readAsDataURL(file);
-  }, []);
+  }, [onResultChange]);
 
   const handleDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
@@ -208,6 +211,7 @@ export function ScannerView({
   );
 
   const handleClearImage = () => {
+    onResultChange(null);
     setImageDataUrl(null);
     setFileName(null);
     setActiveDemoKey(null);
@@ -218,6 +222,7 @@ export function ScannerView({
   };
 
   const triggerDemoSample = (sample: DemoSample, customSymptom?: string) => {
+    onResultChange(null);
     setError(null);
     setNonElectronicWarning(null);
     setActiveDemoKey(sample.key);
@@ -245,6 +250,7 @@ export function ScannerView({
 
   const handleRunDiagnostic = async () => {
     if (!imageDataUrl) {
+      onResultChange(null);
       setError("Upload a device photo or select a sample case below.");
       return;
     }
@@ -257,6 +263,7 @@ export function ScannerView({
       }
     }
 
+    onResultChange(null);
     setIsScanning(true);
     setError(null);
     setNonElectronicWarning(null);
@@ -289,6 +296,7 @@ export function ScannerView({
 
       const data = await response.json();
       if (response.status === 422) {
+        onResultChange(null);
         setNonElectronicWarning(
           data.error || "No electronic device detected in this image."
         );
@@ -307,6 +315,7 @@ export function ScannerView({
         resultSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
     } catch (err) {
+      onResultChange(null);
       if (err instanceof DOMException && err.name === "AbortError") {
         setError("Request timed out after 45 seconds. Please try again with a clearer photo.");
       } else {
